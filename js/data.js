@@ -53,7 +53,7 @@ export async function loadTLEs() {
   try {
     const d = await getJSON('data/tle.json');
     if (d?.groups?.active && fresh(d.updated, CONFIG.MAX_CACHE_AGE_HOURS.tle)) {
-      setStatus('tle', { state: 'cached', source: d.source, updated: d.updated });
+      setStatus('tle', { state: d.state || 'cached', source: d.source, updated: d.updated, note: d.note });
       return d.groups;
     }
   } catch { /* no cache yet */ }
@@ -78,7 +78,7 @@ export async function loadNEO() {
   try {
     const d = await getJSON('data/neo.json');
     if (d?.feed && d.start <= today && fresh(d.updated, CONFIG.MAX_CACHE_AGE_HOURS.neo)) {
-      setStatus('neo', { state: 'cached', source: d.source, updated: d.updated });
+      setStatus('neo', { state: d.state || 'cached', source: d.source, updated: d.updated, note: d.note });
       return d.feed;
     }
   } catch { /* fall through */ }

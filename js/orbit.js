@@ -94,7 +94,9 @@ function ll(lat, lon, r) {
 // Natural Earth land outlines (world-atlas TopoJSON), decoded without a library
 async function loadCoastlines() {
   try {
-    const topo = await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json')).json();
+    let topo;
+    try { topo = await (await fetch('data/land-110m.json')).json(); }
+    catch { topo = await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json')).json(); }
     const [sx, sy] = topo.transform.scale, [tx, ty] = topo.transform.translate;
     const verts = [];
     for (const arc of topo.arcs) {
