@@ -106,10 +106,11 @@ export async function loadAircraft(b) {
   }
 }
 
-// Badge markup for a dataset status
+// Provenance stamp for a dataset: status dot, state, source, age
 export function badge(s) {
-  if (!s) return '<span class="badge wait">Loading</span>';
+  if (!s) return '<span class="stamp"><i></i>Loading</span>';
   const label = { live: 'Live', cached: 'Cached', simulated: 'Simulated', offline: 'Offline' }[s.state] || s.state;
-  const when = s.updated ? ' · ' + ago(s.updated) : '';
-  return `<span class="badge ${esc(s.state)}" title="${esc(s.note || s.source || '')}">${esc(label)}${esc(when)}</span>`;
+  const src = String(s.source || '').split(' (')[0];
+  const parts = [src, s.state !== 'offline' && s.updated ? ago(s.updated) : ''].filter(Boolean).map(esc).join(' · ');
+  return `<span class="stamp ${esc(s.state)}" title="${esc(s.note || s.source || '')}"><i></i><b>${esc(label)}</b>${parts ? ' · ' + parts : ''}</span>`;
 }

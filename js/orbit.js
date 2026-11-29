@@ -39,7 +39,7 @@ export function initOrbit(groups) {
   const rim = new THREE.Mesh(new THREE.SphereGeometry(1.04, 64, 48), new THREE.ShaderMaterial({
     transparent: true, side: THREE.BackSide, depthWrite: false,
     vertexShader: 'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec3 n;void main(){float i=pow(0.72-dot(n,vec3(0,0,1.)),3.);gl_FragColor=vec4(0.45,0.7,1.,1.)*i;}',
+    fragmentShader: 'varying vec3 n;void main(){float i=pow(0.72-dot(n,vec3(0,0,1.)),3.);gl_FragColor=vec4(0.45,0.7,1.,1.)*i*0.6;}',
   }));
   scene.add(rim);
   earth.add(graticule());
@@ -127,7 +127,7 @@ function onWorker(e) {
     geom.computeBoundingSphere();
     if (m.pairs) { orbit.pairs = { ...m.pairs, time: m.time }; emit(); }
   } else if (m.type === 'progress') {
-    const el = document.getElementById('screen-progress'); if (el) el.style.width = Math.round(m.p * 100) + '%';
+    const el = document.getElementById('screen-progress'); if (el) el.style.transform = `scaleX(${m.p})`;
   } else if (m.type === 'screen') {
     orbit.screen = { ...m, time: Date.now() }; emit();
   } else if (m.type === 'track') {

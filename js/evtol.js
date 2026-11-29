@@ -104,7 +104,7 @@ export function setCity(city) {
   map.setView(c.c, 10);
   corrLayer.clearLayers();
   c.corridors.forEach((seg, i) => {
-    L.polyline(seg, { color: '#c6a8ff', weight: 3, dashArray: '6 8', opacity: 0.9 })
+    L.polyline(seg, { color: '#a3a9b8', weight: 2, dashArray: '4 8', opacity: 0.9 })
       .bindTooltip(`${esc(c.corridorNames[i])}<br><small>Illustrative concept corridor, not an approved route</small>`, { sticky: true })
       .addTo(corrLayer);
   });
@@ -120,7 +120,7 @@ export async function refresh(manual = false) {
   clearTimeout(timer);
   if (air.simulated) {
     raw = simulate(air.city);
-    setStatus('air', { state: 'simulated', source: 'Simulated demo traffic', updated: new Date().toISOString(), note: 'Generated in your browser to demonstrate the monitor.' });
+    setStatus('air', { state: 'simulated', source: 'Demo traffic', updated: new Date().toISOString(), note: 'Generated in your browser to demonstrate the monitor.' });
   } else {
     const states = await loadAircraft(CITIES[air.city].box);
     raw = states ? states.map(toAircraft) : [];
@@ -141,13 +141,13 @@ function rerender() {
   for (const a of air.all) {
     const lowA = a.alt != null && a.alt <= air.ceiling;
     L.circleMarker([a.lat, a.lon], {
-      radius: lowA ? 6 : 3.5, weight: lowA ? 2 : 1,
-      color: flagged.has(a.id) ? '#ff6b57' : lowA ? '#ffffff' : '#7c8aa5',
-      fillColor: flagged.has(a.id) ? '#ff6b57' : lowA ? '#8fd3ff' : '#3a4760', fillOpacity: 0.9,
+      radius: lowA ? 6 : 4, weight: 1,
+      color: '#07080d',
+      fillColor: flagged.has(a.id) ? '#ff6b57' : lowA ? '#8fd3ff' : '#3a4152', fillOpacity: 1,
     }).bindTooltip(`<b>${esc(a.call)}</b><br>${a.alt != null ? Math.round(a.alt) + ' m' : 'altitude unknown'}${a.kmh != null ? ' · ' + Math.round(a.kmh) + ' km/h' : ''}<br><small>${esc(a.country)}</small>`).addTo(layer);
   }
   for (const f of air.flags) {
-    L.polyline([[f.a.lat, f.a.lon], [f.b.lat, f.b.lon]], { color: '#ff6b57', weight: 2 }).addTo(layer);
+    L.polyline([[f.a.lat, f.a.lon], [f.b.lat, f.b.lon]], { color: '#ff6b57', weight: 1 }).addTo(layer);
   }
   emit();
 }

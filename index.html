@@ -22,7 +22,7 @@
 <!-- ORBIT ------------------------------------------------------------ -->
 <section id="orbit" class="band hero">
   <div class="hero-text">
-    <h1>Everything above us, mapped live.</h1>
+    <h1>Everything above us, mapped live</h1>
     <p class="lede">Astral Vision tracks real satellites and debris, checks them for close approaches, follows asteroids passing Earth, and watches the low airspace that future air taxis will share. Everything on this page is computed from public data.</p>
     <div class="counters" id="counters">
       <div><b id="c-objects">—</b><span>objects on the map</span></div>
@@ -30,7 +30,7 @@
       <div><b id="c-pairs">—</b><span>pairs within 10 km right now</span></div>
       <div><b id="c-decay">—</b><span>orbits decaying (perigee &lt; 300 km)</span></div>
     </div>
-    <p class="src">Orbit data <span id="b-tle"></span></p>
+    <p class="src"><span id="b-tle"></span></p>
   </div>
   <div class="globe-wrap">
     <div class="fig globe" id="globe" tabindex="0" aria-label="3D globe of satellites and debris. Drag to rotate, scroll to zoom, click a dot to select it.">
@@ -52,7 +52,7 @@
   <div class="panel find">
     <h2>Find and screen a satellite</h2>
     <div class="search">
-      <input id="orbit-search" type="search" placeholder="Name or NORAD number, e.g. ISS, Hubble, 25544" autocomplete="off" aria-label="Search satellites">
+      <input id="orbit-search" type="search" placeholder="Search by name or NORAD ID" autocomplete="off" aria-label="Search satellites">
       <div id="orbit-results" class="results" role="listbox"></div>
     </div>
     <div id="sel-card" class="sel-card"><p class="muted">Search above, or click any dot on the globe.</p></div>
@@ -75,7 +75,7 @@
 <section id="asteroids" class="band">
   <div class="head">
     <h2 class="h">Asteroids passing Earth this week</h2>
-    <p class="src">NASA close-approach data <span id="b-neo"></span></p>
+    <p class="src"><span id="b-neo"></span></p>
   </div>
   <div id="neo-stats" class="stats"><p class="muted">Loading NASA data…</p></div>
   <div class="fig ladder"><svg id="neo-ladder" role="img" aria-label="Each asteroid's miss distance on a log scale of lunar distances; dot size shows estimated size; coral dots are in NASA's potentially hazardous class"></svg></div>
@@ -108,7 +108,7 @@
 <section id="airspace" class="band">
   <div class="head">
     <h2 class="h">The low airspace, where eVTOLs will fly</h2>
-    <p class="src">Aircraft positions <span id="b-air"></span></p>
+    <p class="src"><span id="b-air"></span></p>
   </div>
   <p class="intro">The same tracking logic, 500 km lower. This shows real aircraft over an Australian city from the OpenSky Network, highlights the low layer future electric air taxis (eVTOLs) will use, and flags pairs that come close. Commercial eVTOL services haven’t started in Australia yet, so the corridors are concepts.</p>
   <div class="air-grid">
@@ -116,7 +116,7 @@
       <label class="field">City <select id="city"></select></label>
       <label class="field">Low layer ceiling <output id="ceil-out">1,500 m</output>
         <input type="range" id="ceiling" min="300" max="3000" step="100" value="1500"></label>
-      <div class="seg wide" role="group" aria-label="Data"><button id="air-live" class="on">Live traffic</button><button id="air-sim">Simulated demo</button></div>
+      <div class="seg wide" role="group" aria-label="Data"><button id="air-live" class="on">Live traffic</button><button id="air-sim">Simulated</button></div>
       <button id="air-refresh" class="btn ghost">Refresh now</button>
       <div id="air-stats" class="stats tight"></div>
       <h3>Proximity flags</h3>
@@ -130,7 +130,7 @@
 </section>
 
 <!-- PARTNERS --------------------------------------------------------- -->
-<section id="partners" class="band partners">
+<section id="partners" class="band">
   <h2 class="h">Founding Partner Program</h2>
   <p class="intro">Astral Vision is in its prototype phase. Instead of selling subscriptions, we’re inviting a small group of organisations to help shape it, in exchange for founding access.</p>
   <div class="cards">
@@ -157,19 +157,20 @@
 <section id="roadmap" class="band">
   <h2 class="h">Roadmap</h2>
   <ol class="roadmap">
-    <li class="done"><b>Concept</b><span>Australian Virtual Astronaut Challenge entry, 2024</span></li>
-    <li class="done"><b>Live public-data platform</b><span>This site: real orbits, screening, asteroids, airspace and the question engine</span></li>
-    <li class="now"><b>Machine-learning risk model</b><span>Train a model on ESA’s public conjunction dataset to rank close approaches by risk</span></li>
-    <li><b>School pilot</b><span>Classroom activities with partner schools, using the live map and console</span></li>
-    <li><b>Own optical sensor</b><span>A low-cost telescope that photographs satellites to add our own observations</span></li>
-    <li><b>Partner pilots</b><span>Screening for founding partners; airspace work with official data providers</span></li>
+    <li class="done"><em>Done</em><b>Concept</b><span>Australian Virtual Astronaut Challenge entry, 2024</span></li>
+    <li class="done"><em>Done</em><b>Live public-data platform</b><span>This site: real orbits, screening, asteroids, airspace and the question engine</span></li>
+    <li class="now"><em>Now</em><b>Machine-learning risk model</b><span>Train a model on ESA’s public conjunction dataset to rank close approaches by risk</span></li>
+    <li><em>Next</em><b>School pilot</b><span>Classroom activities with partner schools, using the live map and console</span></li>
+    <li><em>Later</em><b>Own optical sensor</b><span>A low-cost telescope that photographs satellites to add our own observations</span></li>
+    <li><em>Later</em><b>Partner pilots</b><span>Screening for founding partners; airspace work with official data providers</span></li>
   </ol>
 </section>
 </main>
 
 <footer class="band foot">
   <p><b>Astral Vision</b> is a student-built educational project. It is not an operational collision-warning or air traffic service.</p>
-  <p class="muted small">Data: orbital elements from <a href="https://celestrak.org" target="_blank" rel="noopener">CelesTrak</a> · asteroids from <a href="https://api.nasa.gov" target="_blank" rel="noopener">NASA NeoWs</a> (JPL) · aircraft from <a href="https://opensky-network.org" target="_blank" rel="noopener">The OpenSky Network</a> · coastlines from Natural Earth · map tiles © OpenStreetMap contributors, © CARTO. Labels show whether each dataset is <span class="badge live">Live</span> <span class="badge cached">Cached</span> <span class="badge simulated">Simulated</span> or <span class="badge offline">Offline</span>.</p>
+  <p class="muted small">Data: orbital elements from <a href="https://celestrak.org" target="_blank" rel="noopener">CelesTrak</a> · asteroids from <a href="https://api.nasa.gov" target="_blank" rel="noopener">NASA NeoWs</a> (JPL) · aircraft from <a href="https://opensky-network.org" target="_blank" rel="noopener">The OpenSky Network</a> · coastlines from Natural Earth · map tiles © OpenStreetMap contributors, © CARTO. Every reading carries a stamp saying whether it is</p>
+  <p class="small"><span class="stamp live"><i></i><b>Live</b> · fetched now</span><span class="stamp cached"><i></i><b>Cached</b> · refreshed every 6 h</span><span class="stamp simulated"><i></i><b>Simulated</b> · demo only</span><span class="stamp offline"><i></i><b>Offline</b> · unavailable</span></p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>

@@ -70,15 +70,18 @@ export function drawLadder() {
   const X = ld => pad.l + (Math.log10(Math.max(ld, 0.05)) - lo) / (hi - lo) * (W - pad.l - pad.r);
   const ticks = [0.1, 1, 10, 100].filter(t => Math.log10(t) <= hi);
   const maxD = Math.max(...neo.list.map(a => a.dmax || 1));
+  const closest = neo.list.reduce((m, a) => a.ld < m.ld ? a : m, neo.list[0]);
   const rows = Math.max(1, Math.floor((H - pad.t - pad.b) / 14));
   let out = ticks.map(t => `<line x1="${X(t)}" x2="${X(t)}" y1="${pad.t - 6}" y2="${H - pad.b}" class="grid"/>
     <text x="${X(t)}" y="${H - pad.b + 18}" text-anchor="middle" class="axis">${W < 520 ? t : t + ' LD'}</text>`).join('');
   out += `<line x1="${X(1)}" x2="${X(1)}" y1="${pad.t - 6}" y2="${H - pad.b}" class="moon"/>
-    <text x="${X(1) + 6}" y="${pad.t - 10}" class="axis moon-t">Moon’s distance</text>`;
+    <text x="${X(1) + 8}" y="${pad.t - 10}" class="axis moon-t">Moon’s distance</text>`;
+  if (closest) out += `<text x="${Math.min(X(closest.ld) + 12, W - 140)}" y="${H - pad.b - 8}" class="axis" style="fill:var(--ice)">Closest: ${esc(closest.name)}</text>`;
   neo.list.forEach((a, i) => {
     const r = 2.5 + 7 * Math.sqrt((a.dmax || 1) / maxD);
     const y = pad.t + 8 + (i % rows) * ((H - pad.t - pad.b - 16) / Math.max(1, rows - 1));
-    out += `<circle cx="${X(a.ld)}" cy="${y}" r="${r}" class="${a.hazardous ? 'dot haz' : 'dot'}"><title>${esc(a.name)}: ${fmt(a.ld, 2)} LD, ${esc(size(a))}</title></circle>`;
+    const cls = a === closest ? 'dot near' : a.hazardous ? 'dot haz' : 'dot';
+    out += `<circle cx="${X(a.ld)}" cy="${y}" r="${r}" class="${cls}"><title>${esc(a.name)}: ${fmt(a.ld, 2)} LD, ${esc(size(a))}</title></circle>`;
   });
   s.innerHTML = out;
 }

@@ -5,7 +5,7 @@
 //  2. AI model: if CONFIG.AI_ENDPOINT is set, questions go to that backend
 //     (see backend/README.md) with a summary of the live data as context.
 import { CONFIG } from './config.js';
-import { esc, status, ago } from './data.js';
+import { esc, status, ago, badge } from './data.js';
 
 export const GOALS = {
   student: 'Curious student',
@@ -98,11 +98,11 @@ function satLine(i) {
 const dataNote = name => {
   const s = status[name];
   if (!s) return '';
-  return s.state === 'offline' ? ` (Note: ${esc(s.note || 'data unavailable')})` : ` <span class="muted">Source: ${esc(s.source)}, ${esc(s.state)}${s.updated ? ', ' + ago(s.updated) : ''}.</span>`;
+  return (s.state === 'offline' ? ` ${esc(s.note || 'Data unavailable.')}` : '') + badge(s);
 };
 
 const TOPICS = [
-  { k: 'greet', re: /^(hi|hello|hey|g'?day|yo)\b|what can you (do|answer)|^help\b/i, topic: 'general', a: () => 'Hi! I answer from the live data on this page. Ask how many objects are tracked, what is closest right now, which orbits are decaying, about this week’s asteroids, or low-altitude air traffic. I can also explain ideas like Kessler syndrome, and give career advice for your goal.' },
+  { k: 'greet', re: /^(hi|hello|hey|g'?day|yo)\b|what can you (do|answer)|^help\b/i, topic: 'general', a: () => 'I answer from the live data on this page. Ask how many objects are tracked, what is closest right now, which orbits are decaying, about this week’s asteroids, or low-altitude air traffic. I can also explain ideas like Kessler syndrome, and give career advice for your goal.' },
   { k: 'predict', re: /(next|in) \d+ years|future collision|how many collisions|will .*collide|predict/i, topic: 'orbit', a: () => KB.prediction },
   { k: 'kessler', re: /kessler|chain reaction|cascade/i, topic: 'orbit', a: () => KB.kessler },
   { k: 'decay', re: /decay|re-?ent|fall(ing)? (back|down)|burn up|come down/i, topic: 'orbit', a: () => {

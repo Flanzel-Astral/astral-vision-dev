@@ -41,7 +41,7 @@ function renderShells(o) {
   $('shells').innerHTML = o.hist.filter(h => h.from >= 150).map(h => {
     const t = h.active + h.debris;
     return `<div class="shell"><span>${h.from}–${h.to}</span><span class="bar" title="${fmt(h.active)} active, ${fmt(h.debris)} debris"><i class="a" style="width:${h.active / max * 100}%"></i><i class="d" style="width:${h.debris / max * 100}%"></i></span><span>${fmt(t)}</span></div>`;
-  }).join('') + '<div class="key"><span><i style="background:var(--active)"></i>Active</span><span><i style="background:var(--debris)"></i>Debris</span><span>Altitude in km</span></div>';
+  }).join('') + '<div class="key"><span><i style="background:var(--ice)"></i>Active</span><span><i style="background:var(--coral)"></i>Debris</span><span>Altitude in km</span></div>';
 }
 const objBtn = (i, label) => `<button data-sel="${i}">${esc(label ?? orbit.meta[i].name)}</button>`;
 function renderPairs(o) {
@@ -71,11 +71,11 @@ function renderSelected(o) {
     <span class="tag ${d.debris ? 'deb' : 'act'}">${esc(d.kind)}</span> <span class="tag">${esc(d.regime)}</span>
     <dl class="kv"><dt>NORAD ID</dt><dd>${esc(d.norad)}</dd><dt>Altitude</dt><dd>${fmt(d.perigee)}–${fmt(d.apogee)} km</dd>
     <dt>Inclination</dt><dd>${fmt(d.inc, 1)}°</dd><dt>One orbit</dt><dd>${fmt(d.period, 1)} min</dd><dt>TLE issued</dt><dd>${esc(d.epochAgo)}</dd></dl>
-    <button class="btn" id="screen-btn">Screen next 24 h for close approaches</button>`;
+    <button class="btn" id="screen-btn">Screen next 24 hours</button>`;
   $('screen-btn').onclick = () => screenSelected(24);
   const s = o.screen;
   if (!s) { out.innerHTML = ''; return; }
-  if (s.running) { out.innerHTML = '<div class="progress"><i id="screen-progress"></i></div><p class="muted small">Checking every object whose altitude overlaps this one…</p>'; $('screen-btn').disabled = true; return; }
+  if (s.running) { out.innerHTML = '<div class="progress"><i id="screen-progress"></i></div><p class="muted small">Checking every object whose altitude overlaps this one</p>'; $('screen-btn').disabled = true; return; }
   if (s.error) { out.innerHTML = `<p class="muted">Screening failed: ${esc(s.error)}</p>`; return; }
   out.innerHTML = `<p class="small">Checked ${fmt(s.candidates)} objects. ${s.events.length ? `${s.events.length} approach${s.events.length === 1 ? '' : 'es'} under 25 km in the next 24 hours (closest pass per object):` : 'No approaches under 25 km in the next 24 hours.'}${s.coLocated ? ` ${s.coLocated} object${s.coLocated === 1 ? ' stays' : 's stay'} within 200 m the whole time (docked or flying together), so ${s.coLocated === 1 ? 'it is' : 'they are'} left out.` : ''}</p>
     <ol class="events">${s.events.slice(0, 8).map(ev => `<li><span>${objBtn(ev.idx)} <span class="muted">${new Date(ev.time).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></span><span>${fmt(ev.d, 2)} km</span></li>`).join('')}</ol>
@@ -110,14 +110,14 @@ goalSel.innerHTML = Object.entries(GOALS).map(([k, v]) => `<option value="${k}">
 try { const g = localStorage.getItem('av-goal'); if (g && GOALS[g]) goalSel.value = g; } catch {}
 goalSel.onchange = () => { try { localStorage.setItem('av-goal', goalSel.value); } catch {} };
 $('ai-mode').innerHTML = CONFIG.AI_ENDPOINT
-  ? '<span class="badge live">AI model connected</span>'
-  : '<span class="badge cached">Built-in engine</span> Answers come from the live data on this page.';
+  ? '<span class="stamp live"><i></i><b>AI model connected</b></span>'
+  : '<span class="stamp cached"><i></i><b>Built-in engine</b> · answers from the live data on this page</span>';
 const log = $('chat-log');
 function addMsg(html, who) {
   const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight;
   return d;
 }
-addMsg('Hi! Pick your goal on the left, then ask me about satellites, debris, asteroids, airspace or careers. I answer from the live data on this page.', 'bot');
+addMsg('Pick your goal, then ask about satellites, debris, asteroids, airspace or careers. Answers use the live data on this page.', 'bot');
 $('chips').innerHTML = SUGGESTIONS.map(s => `<button type="button">${esc(s)}</button>`).join('');
 $('chips').onclick = e => { const b = e.target.closest('button'); if (b) submit(b.textContent); };
 async function submit(q) {
@@ -144,13 +144,13 @@ $('air-sim').onclick = () => { $('air-sim').classList.add('on'); $('air-live').c
 onAir(a => {
   air.cityName = CITIES[a.city].name;
   $('air-stats').innerHTML = [
-    [fmt(a.all.length), 'airborne in view'], [fmt(a.low.length), `in low layer (≤ ${fmt(a.ceiling)} m)`],
-    [fmt(a.nearCorr), 'low aircraft near a corridor'], [fmt(a.flags.length), 'proximity flags'],
+    [fmt(a.all.length), 'Airborne'], [fmt(a.low.length), 'In low layer'],
+    [fmt(a.nearCorr), 'Near a corridor'], [fmt(a.flags.length), 'Proximity flags'],
   ].map(([v, l]) => `<div class="stat"><div class="stat-v">${v}</div><div class="stat-l">${l}</div></div>`).join('');
   $('air-flags').innerHTML = a.flags.slice(0, 5).map(f =>
     `<li><span>${esc(f.a.call)} · ${esc(f.b.call)}</span><span class="v">${fmt(f.h / 1000, 2)} km · ${fmt(f.v)} m</span></li>`).join('')
     || '<li class="muted">No pairs closer than 1.5 km / 150 m</li>';
-  if (!a.simulated && status.air?.state === 'offline') $('air-flags').innerHTML = `<li class="muted">${esc(status.air.note)} Try “Simulated demo”.</li>`;
+  if (!a.simulated && status.air?.state === 'offline') $('air-flags').innerHTML = `<li class="muted">${esc(status.air.note)} Try “Simulated”.</li>`;
 });
 
 // start the map when the airspace section first comes into view (saves OpenSky credits)
