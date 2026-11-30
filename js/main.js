@@ -7,6 +7,7 @@ import { GOALS, SUGGESTIONS, ask, setContext } from './console.js';
 import { CITIES, initAir, setCity, setCeiling, refresh, setSimulated, air, onAir } from './evtol.js';
 
 const $ = id => document.getElementById(id);
+window.__avStarted = true;
 const fmt = (n, d = 0) => Number(n).toLocaleString('en-AU', { maximumFractionDigits: d, minimumFractionDigits: d });
 
 // ---- status badges -------------------------------------------------------

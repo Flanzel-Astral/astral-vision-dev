@@ -3,7 +3,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { esc, ago, setStatus } from './data.js';
 
 const RE = 6378.137;
-const C = { active: new THREE.Color('#8fd3ff'), debris: new THREE.Color('#ff6b57'), sel: new THREE.Color('#ffffff') };
+// Colours come from CSS variables so the whole scheme lives in style.css
+const cssVar = (n, d) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d;
+let C;
 
 export const orbit = { meta: [], counts: {}, hist: [], decay: [], pairs: null, screen: null, ready: false, selected: -1 };
 const listeners = new Set();
@@ -25,6 +27,9 @@ function gmst(ms) {
 const toScene = (x, y, z, out, i) => { out[i] = x / RE; out[i + 1] = z / RE; out[i + 2] = -y / RE; };
 
 export function initOrbit(groups) {
+  window.__avStarted = true;
+  C = { active: new THREE.Color(cssVar('--ice', '#8fd3ff')), debris: new THREE.Color(cssVar('--coral', '#ff6b57')), sel: new THREE.Color(cssVar('--ink', '#ffffff')) };
+  const rimC = new THREE.Color(cssVar('--globe-rim', '#73b3ff'));
   const fig = document.getElementById('globe');
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -33,13 +38,13 @@ export function initOrbit(groups) {
   camera = new THREE.PerspectiveCamera(45, 1, 0.01, 200);
 
   earth = new THREE.Group();
-  const globe = new THREE.Mesh(new THREE.SphereGeometry(0.995, 64, 48), new THREE.MeshBasicMaterial({ color: 0x0e1a2c }));
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(0.995, 64, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(cssVar('--globe', '#0e1a2c')) }));
   earth.add(globe);
   // atmosphere rim
   const rim = new THREE.Mesh(new THREE.SphereGeometry(1.04, 64, 48), new THREE.ShaderMaterial({
-    transparent: true, side: THREE.BackSide, depthWrite: false,
+    transparent: true, side: THREE.BackSide, depthWrite: false, uniforms: { c: { value: rimC } },
     vertexShader: 'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec3 n;void main(){float i=pow(0.72-dot(n,vec3(0,0,1.)),3.);gl_FragColor=vec4(0.45,0.7,1.,1.)*i*0.6;}',
+    fragmentShader: 'uniform vec3 c;varying vec3 n;void main(){float i=pow(0.72-dot(n,vec3(0,0,1.)),3.);gl_FragColor=vec4(c,1.)*i*0.6;}',
   }));
   scene.add(rim);
   earth.add(graticule());
@@ -50,9 +55,9 @@ export function initOrbit(groups) {
   points = new THREE.Points(geom, new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false }));
   scene.add(points);
 
-  selMarker = new THREE.Mesh(new THREE.RingGeometry(0.035, 0.05, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthTest: false }));
+  selMarker = new THREE.Mesh(new THREE.RingGeometry(0.035, 0.05, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(cssVar('--ink', '#ffffff')), side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthTest: false }));
   selMarker.visible = false; scene.add(selMarker);
-  track = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 }));
+  track = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: new THREE.Color(cssVar('--ink', '#ffffff')), transparent: true, opacity: 0.45 }));
   track.visible = false; scene.add(track);
 
   const resize = () => {
@@ -70,7 +75,7 @@ export function initOrbit(groups) {
 }
 
 function graticule() {
-  const g = new THREE.Group(), m = new THREE.LineBasicMaterial({ color: 0x23354f, transparent: true, opacity: 0.7 });
+  const g = new THREE.Group(), m = new THREE.LineBasicMaterial({ color: new THREE.Color(cssVar('--globe-grid', '#23354f')), transparent: true, opacity: 0.7 });
   for (let lat = -60; lat <= 60; lat += 30) {
     const pts = []; for (let lon = 0; lon <= 360; lon += 4) pts.push(ll(lat, lon, 1.001));
     g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), m));
@@ -89,7 +94,9 @@ function ll(lat, lon, r) {
 // Natural Earth land outlines (world-atlas TopoJSON), decoded without a library
 async function loadCoastlines() {
   try {
-    const topo = await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json')).json();
+    let topo;
+    try { topo = await (await fetch('data/land-110m.json')).json(); }
+    catch { topo = await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json')).json(); }
     const [sx, sy] = topo.transform.scale, [tx, ty] = topo.transform.translate;
     const verts = [];
     for (const arc of topo.arcs) {
@@ -102,7 +109,7 @@ async function loadCoastlines() {
       }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-    earth.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x6f8fb8 })));
+    earth.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: new THREE.Color(cssVar('--globe-coast', '#6f8fb8')) })));
   } catch { /* globe still works with the graticule */ }
 }
 
